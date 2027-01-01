@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>अध्याय 8: सिपाही की माँ (मोहन राकेश) — Pro Auto-Music Live Quiz</title>
+  <style>
+    :root {
+      --bg-top: #0a1428;
+      --bg-bottom: #060d1c;
+      --box-bg: #152544;
+      --q-border: #38bdf8;
+      --opt-border: #22c55e;
+      --text-white: #f8fafc;
+      --text-yellow: #fde047;
+      --text-muted: #94a3b8;
+      --correct-bg: rgba(34, 197, 94, 0.24);
+      --correct-border: #4ade80;
+      --wrong-bg: rgba(239, 68, 68, 0.24);
+      --wrong-border: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #132548 0%, var(--bg-top) 45%, var(--bg-bottom) 100%);
+      color: var(--text-white);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 28px 16px;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 6px 4px 14px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-white);
+      letter-spacing: 0.3px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .audio-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .audio-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      transform: translateY(-1px);
+    }
+    .audio-btn.playing {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #4ade80;
+      color: #86efac;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.25);
+    }
+
+    .jump-input {
+      width: 64px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .score-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      margin: 10px 0 18px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e, #fde047);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .slide-in { animation: slideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .slide-out { animation: slideOut 0.28s ease-in forwards; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(36px) scale(0.98); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(-36px) scale(0.98); }
+    }
+    @keyframes pulseCorrect {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+      50% { transform: scale(1.02); box-shadow: 0 0 24px 6px rgba(74, 222, 128, 0.35); }
+      100% { transform: scale(1); box-shadow: 0 0 12px 0 rgba(74, 222, 128, 0.2); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes popExplain {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .question-box {
+      background: linear-gradient(145deg, #172a4f 0%, var(--box-bg) 100%);
+      border: 2px solid var(--q-border);
+      border-radius: 16px;
+      padding: 24px 30px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .tag-vvi {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid #f87171;
+      color: #fca5a5;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-imp {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid #fbbf24;
+      color: #fde68a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .repeat-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .question-text-hi {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text-yellow);
+      margin-bottom: 6px;
+    }
+
+    .question-text-en {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: #e2e8f0;
+      font-style: italic;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .question-text-hi { font-size: 21px; }
+      .question-text-en { font-size: 15px; }
+      .header-title { font-size: 16px; }
+    }
+
+    .option-btn {
+      background: linear-gradient(145deg, #162849 0%, #11203b 100%);
+      border: 2px solid var(--opt-border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      color: var(--text-white);
+      font-size: 20px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: #1d3560;
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.24);
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      animation: pulseCorrect 0.5s ease forwards;
+    }
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      animation: shakeWrong 0.4s ease;
+    }
+
+    .opt-label { font-weight: 800; color: #86efac; min-width: 28px; }
+    .option-btn.wrong .opt-label { color: #fca5a5; }
+
+    .explain-box {
+      display: none;
+      background: #101e38;
+      border-left: 5px solid var(--correct-border);
+      border-top: 1px solid rgba(56, 189, 248, 0.28);
+      border-right: 1px solid rgba(56, 189, 248, 0.28);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 18px 22px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .explain-box.show { display: block; animation: popExplain 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .explain-box.wrong-mode { border-left-color: var(--wrong-border); }
+
+    .explain-status { font-size: 19px; font-weight: 700; margin-bottom: 6px; color: #86efac; }
+    .explain-box.wrong-mode .explain-status { color: #fca5a5; }
+    .explain-correct { font-size: 17px; font-weight: 700; color: var(--text-yellow); margin-bottom: 6px; }
+    .explain-text { font-size: 16px; line-height: 1.55; color: var(--text-white); }
+
+    .next-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .timer-note { font-size: 13px; color: var(--text-muted); }
+
+    .nav-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: #334155; }
+
+    .next-btn {
+      background: linear-gradient(90deg, #0284c7, #22c55e);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .next-btn:hover { transform: scale(1.04); }
+
+    .result-screen {
+      display: none;
+      background: var(--box-bg);
+      border: 2px solid var(--q-border);
+      border-radius: 16px;
+      padding: 40px 28px;
+      text-align: center;
+      animation: popExplain 0.4s ease;
+    }
+    .result-score { font-size: 56px; font-weight: 800; color: var(--text-yellow); margin: 14px 0; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .watermark { font-size: 17px; font-weight: 600; color: var(--text-white); letter-spacing: 0.3px; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-title">अध्याय 8: सिपाही की माँ (मोहन राकेश) — 50 VVI PYQs</div>
+    <div class="header-right">
+      <button id="music-btn" class="audio-btn playing" onclick="toggleMusic()">🎵 Auto Music ON</button>
+      <input type="number" id="jump-input" class="jump-input" min="1" max="50" placeholder="Go #" onchange="jumpToQuestion()" />
+      <span class="score-badge">स्कोर: <span id="score">0</span></span>
+      <span id="counter">1/50</span>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <main class="stage" id="quiz-stage">
+    <div class="question-box">
+      <div class="meta-row">
+        <span id="q-tag" class="tag-vvi">VVI</span>
+        <span id="q-repeat" class="repeat-badge">Repeat: 9+ बार</span>
+      </div>
+      <div class="question-text-hi" id="question-text-hi"></div>
+      <div class="question-text-en" id="question-text-en"></div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="explain-box" id="explain-box">
+      <div class="explain-status" id="explain-status"></div>
+      <div class="explain-correct" id="explain-correct"></div>
+      <div class="explain-text" id="explain-text"></div>
+      <div class="next-row">
+        <button class="nav-btn" onclick="goPrev()">← पिछला</button>
+        <span class="timer-note" id="timer-note"></span>
+        <button class="next-btn" id="next-btn" onclick="goNext()">अगला प्रश्न →</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="stage result-screen" id="result-screen">
+    <h2 style="font-size: 32px; color: var(--text-white);">क्विज़ समाप्त!</h2>
+    <p style="color: var(--text-muted); margin-top: 8px; font-size: 18px;">BSEB 12th हिंदी (दिगंत भाग-2) • अध्याय 8: सिपाही की माँ</p>
+    <div class="result-score" id="final-score">0 / 50</div>
+    <p id="final-msg" style="font-size: 18px; margin-bottom: 24px; color: #7dd3fc;"></p>
+    <button class="next-btn" onclick="restartQuiz()">फिर से शुरू करें</button>
+  </section>
+
+  <footer class="footer">
+    <div>Summary • अध्याय 8: सिपाही की माँ (मोहन राकेश) — No-Repeat Random + Auto Answer Music</div>
+    <div class="watermark">Dhananjay as</div>
+  </footer>
+
+  <script>
+    const questions = [{"q_hi": "1. 'सिपाही की माँ' एकांकी के लेखक कौन हैं?", "q_en": "Who is the author of the one-act play 'Sipahi Ki Maa'?", "opts": ["भगत सिंह", "मोहन राकेश", "अज्ञेय", "जगदीशचंद्र माथुर"], "ans": 1, "repeat": "9+ बार (Most Repeated)", "tag": "VVI", "exp": "'सिपाही की माँ' एकांकी के रचनाकार प्रसिद्ध नाटककार मोहन राकेश हैं।"}, {"q_hi": "2. 'सिपाही की माँ' साहित्य की कौन-सी विधा है?", "q_en": "What is the literary genre of 'Sipahi Ki Maa'?", "opts": ["एकांकी", "कहानी", "भाषण", "निबंध"], "ans": 0, "repeat": "8+ बार", "tag": "VVI", "exp": "'सिपाही की माँ' एक एकांकी (One-act play) है, जो 'अंडे के छिलके तथा अन्य एकांकी' संग्रह से ली गई है।"}, {"q_hi": "3. मोहन राकेश का जन्म कब हुआ था?", "q_en": "When was Mohan Rakesh born?", "opts": ["16 जुलाई 1917", "7 मार्च 1911", "8 जनवरी 1925", "3 दिसंबर 1972"], "ans": 2, "repeat": "7+ बार", "tag": "VVI", "exp": "मोहन राकेश का जन्म 8 जनवरी 1925 को जंडीवाली गली, अमृतसर (पंजाब) में हुआ था।"}, {"q_hi": "4. मोहन राकेश का निधन कब हुआ था?", "q_en": "When did Mohan Rakesh pass away?", "opts": ["4 अप्रैल 1987", "14 मई 1981", "8 जनवरी 1972", "3 दिसंबर 1972"], "ans": 3, "repeat": "6+ बार", "tag": "VVI", "exp": "उनका निधन 3 दिसंबर 1972 को नई दिल्ली में हुआ था।"}, {"q_hi": "5. मोहन राकेश के बचपन का नाम क्या था?", "q_en": "What was the childhood name of Mohan Rakesh?", "opts": ["मदन मोहन गुगलानी", "कृष्ण मोहन गुगलानी", "राम मोहन गुगलानी", "राधाकृष्ण गुगलानी"], "ans": 0, "repeat": "9+ बार (Most Repeated)", "tag": "VVI", "exp": "मोहन राकेश के बचपन का नाम मदन मोहन गुगलानी था।"}, {"q_hi": "6. मोहन राकेश के माता-पिता का नाम क्या था?", "q_en": "What were the names of Mohan Rakesh's parents?", "opts": ["मनरूप देवी एवं रवि सिंह", "विद्यावती एवं सरदार किशन सिंह", "बच्चन कौर एवं करमचंद गुगलानी", "व्यंती देवी एवं हीरानंद शास्त्री"], "ans": 2, "repeat": "7+ बार", "tag": "VVI", "exp": "उनकी माता का नाम बच्चन कौर और पिता का नाम करमचंद गुगलानी (पेशे से वकील) था।"}, {"q_hi": "7. 'सिपाही की माँ' एकांकी में बिशनी कौन है?", "q_en": "Who is Bishni in 'Sipahi Ki Maa'?", "opts": ["एक ईसाई लड़की", "मानक की माँ", "गाँव की शिक्षिका", "मुन्नी की पड़ोसन"], "ans": 1, "repeat": "9+ बार (Most Repeated)", "tag": "VVI", "exp": "बिशनी एकांकी की मुख्य पात्र और सिपाही मानक की माँ है, जो अपने बेटे की चिट्ठी और वापसी का इंतज़ार करती है।"}, {"q_hi": "8. मानक की बहन का नाम क्या है?", "q_en": "What is the name of Manak's sister?", "opts": ["राधा", "कमला", "कुंती", "मुन्नी"], "ans": 3, "repeat": "8+ बार", "tag": "VVI", "exp": "मानक की 14 वर्षीय बहन का नाम मुन्नी है, जिसके विवाह की चिंता उसकी माँ बिशनी को है।"}, {"q_hi": "9. मुन्नी की आयु कितनी है?", "q_en": "How old is Munni?", "opts": ["12 वर्ष", "18 वर्ष", "14 वर्ष", "16 वर्ष"], "ans": 2, "repeat": "7+ बार", "tag": "VVI", "exp": "एकांकी के अनुसार मुन्नी की उम्र लगभग 14 वर्ष है।"}, {"q_hi": "10. मानक किस युद्ध में लड़ने गया है?", "q_en": "In which war has Manak gone to fight?", "opts": ["भारत-चीन युद्ध", "द्वितीय विश्व युद्ध (बर्मा की लड़ाई)", "कारगिल युद्ध", "प्रथम विश्व युद्ध"], "ans": 1, "repeat": "8+ बार", "tag": "VVI", "exp": "मानक अंग्रेज़ सेना की ओर से द्वितीय विश्व युद्ध के दौरान बर्मा (म्यांमार) के मोर्चे पर लड़ने गया है।"}, {"q_hi": "11. मानक किस देश की लड़ाई में गया है?", "q_en": "To which country has Manak gone to fight?", "opts": ["बर्मा (म्यांमार)", "फ्रांस", "चीन", "जर्मनी"], "ans": 0, "repeat": "9+ बार (Most Repeated)", "tag": "VVI", "exp": "मानक बर्मा के घने जंगलों में जापानी सेना के विरुद्ध लड़ने गया है।"}, {"q_hi": "12. बर्मा की लड़ाई में भारतीय सिपाही किसके विरुद्ध लड़ रहे थे?", "q_en": "Against whom were Indian soldiers fighting in Burma?", "opts": ["चीनी सेना", "जर्मन सेना", "रूसी सेना", "जापानी सेना"], "ans": 3, "repeat": "7+ बार", "tag": "VVI", "exp": "द्वितीय विश्व युद्ध में ब्रिटिश सेना में शामिल भारतीय सिपाही बर्मा में जापानी सेना के विरुद्ध लड़ रहे थे।"}, {"q_hi": "13. कुंती कौन है?", "q_en": "Who is Kunti?", "opts": ["मुन्नी की शिक्षिका", "बिशनी की पड़ोसन", "दीनू की बहन", "मानक की पत्नी"], "ans": 1, "repeat": "8+ बार", "tag": "VVI", "exp": "कुंती बिशनी की पड़ोसन है, जो अक्सर बिशनी के घर आकर बातचीत करती है और मुन्नी के विवाह की याद दिलाती है।"}, {"q_hi": "14. 'दीनू' कौन है?", "q_en": "Who is Deenu?", "opts": ["गाँव का कुम्हार", "डाकिया", "सिपाही", "शिक्षक"], "ans": 0, "repeat": "7+ बार", "tag": "VVI", "exp": "दीनू गाँव का एक कुम्हार है।"}, {"q_hi": "15. 'मुन्नी' डाक गाड़ी के पीछे क्यों जाती है?", "q_en": "Why does Munni run behind the mail cart (Dak gadi)?", "opts": ["दवा के लिए", "कपड़ों के लिए", "चिट्ठी के लिए", "राशन के लिए"], "ans": 2, "repeat": "8+ बार", "tag": "VVI", "exp": "मुन्नी अपने भाई मानक की चिट्ठी की प्रतीक्षा में हर मंगलवार को डाक गाड़ी के पीछे जाती है।"}, {"q_hi": "16. 'डाक गाड़ी' किस दिन आती थी?", "q_en": "On which day did the mail cart arrive?", "opts": ["शुक्रवार", "सोमवार", "रविवार", "मंगलवार"], "ans": 3, "repeat": "6+ बार", "tag": "VVI", "exp": "बिशनी और मुन्नी हर मंगलवार को डाक गाड़ी और मानक की चिट्ठी का बेसब्री से इंतज़ार करती थीं।"}, {"q_hi": "17. 'मानक' बिशनी से क्या कहकर गया था?", "q_en": "What did Manak promise Bishni before leaving?", "opts": ["विदेश में बस जाने को", "पढ़ाई छोड़ने को", "चूड़ियाँ और कपड़े लाने को / मुन्नी के विवाह के लिए पैसे कमाने को", "घर बेचने को"], "ans": 2, "repeat": "6+ बार", "tag": "IMP", "exp": "मानक घर की गरीबी दूर करने और मुन्नी की शादी के लिए सिपाही बनकर पैसे कमाने गया था।"}, {"q_hi": "18. 'सिपाही की माँ' एकांकी में आँगन में किस चीज़ का पेड़/चबूतरा है?", "q_en": "What is seen in the courtyard at the start of the play?", "opts": ["तालाब", "पक्का बंगला", "कारखाना", "चबूतरा, ओसारा और खाट"], "ans": 3, "repeat": "5+ बार", "tag": "IMP", "exp": "एक साधारण देहाती घर का ओसारा, आँगन और खाट दृश्य में दिखाई देते हैं।"}, {"q_hi": "19. 'अंडे के छिलके तथा अन्य एकांकी' किसकी पुस्तक है?", "q_en": "Who is the author of 'Ande Ke Chhilke Tatha Anya Ekanki'?", "opts": ["जगदीशचंद्र माथुर", "मोहन राकेश", "अज्ञेय", "जयप्रकाश नारायण"], "ans": 1, "repeat": "8+ बार", "tag": "VVI", "exp": "'सिपाही की माँ' इसी एकांकी संग्रह से संकलित है।"}, {"q_hi": "20. 'आषाढ़ का एक दिन' किसकी प्रसिद्ध नाट्यकृति है?", "q_en": "Who wrote the famous play 'Ashadh Ka Ek Din'?", "opts": ["मोहन राकेश", "जयशंकर प्रसाद", "जगदीशचंद्र माथुर", "रामधारी सिंह दिनकर"], "ans": 0, "repeat": "9+ बार (Most Repeated)", "tag": "VVI", "exp": "'आषाढ़ का एक दिन' (1958) मोहन राकेश का अत्यंत प्रसिद्ध नाटक है, जिस पर उन्हें संगीत नाटक अकादमी पुरस्कार मिला।"}, {"q_hi": "21. 'लहरों के राजहंस' किसका नाटक है?", "q_en": "Who wrote the play 'Lahron Ke Rajhans'?", "opts": ["बालकृष्ण भट्ट", "दिनकर", "मोहन राकेश", "जगदीशचंद्र माथुर"], "ans": 2, "repeat": "8+ बार", "tag": "VVI", "exp": "'लहरों के राजहंस' (1963) मोहन राकेश द्वारा रचित प्रसिद्ध नाटक है।"}, {"q_hi": "22. 'आधे-अधूरे' नाटक के लेखक कौन हैं?", "q_en": "Who is the author of the play 'Aadhe-Adhure'?", "opts": ["मोहन राकेश", "उदय प्रकाश", "नागार्जुन", "अज्ञेय"], "ans": 0, "repeat": "8+ बार", "tag": "VVI", "exp": "'आधे-अधूरे' (1969) मोहन राकेश का आधुनिक मध्यवर्गीय परिवार पर आधारित प्रसिद्ध नाटक है।"}, {"q_hi": "23. 'अँधेरे बंद कमरे' किसका उपन्यास है?", "q_en": "Who wrote the novel 'Andhere Band Kamre'?", "opts": ["प्रेमचंद", "मोहन राकेश", "जयशंकर प्रसाद", "फणीश्वरनाथ रेणु"], "ans": 1, "repeat": "7+ बार", "tag": "VVI", "exp": "'अँधेरे बंद कमरे' (1961) और 'न आने वाला कल' (1968) मोहन राकेश के प्रसिद्ध उपन्यास हैं।"}, {"q_hi": "24. 'न आने वाला कल' किस विधा की रचना है?", "q_en": "What is the genre of 'Na Aane Wala Kal'?", "opts": ["कविता", "निबंध", "नाटक", "उपन्यास"], "ans": 3, "repeat": "6+ बार", "tag": "IMP", "exp": "'न आने वाला कल' मोहन राकेश का प्रसिद्ध उपन्यास है।"}, {"q_hi": "25. 'आखिरी चट्टान तक' किसका यात्रा-वृत्तांत है?", "q_en": "Who wrote the travelogue 'Aakhiri Chattan Tak'?", "opts": ["राहुल सांकृत्यायन", "मोहन राकेश", "अज्ञेय", "जगदीशचंद्र माथुर"], "ans": 1, "repeat": "7+ बार", "tag": "VVI", "exp": "'आखिरी चट्टान तक' (1953) मोहन राकेश द्वारा लिखित एक प्रसिद्ध यात्रा-वृत्तांत है।"}, {"q_hi": "26. मोहन राकेश किस आंदोलन के प्रमुख हस्ताक्षर थे?", "q_en": "Mohan Rakesh was a prominent figure of which literary movement?", "opts": ["प्रगतिवाद", "रीतिकाल", "नई कहानी आंदोलन", "छायावाद"], "ans": 2, "repeat": "8+ बार", "tag": "VVI", "exp": "मोहन राकेश हिंदी में 'नई कहानी' आंदोलन के प्रमुख सूत्रधारों (राजेंद्र यादव, कमलेश्वर के साथ) में से एक थे।"}, {"q_hi": "27. मोहन राकेश ने किस पत्रिका का संपादन किया था?", "q_en": "Which magazine did Mohan Rakesh edit?", "opts": ["सारिका", "सरस्वती", "हंस", "हिंदी प्रदीप"], "ans": 0, "repeat": "7+ बार", "tag": "VVI", "exp": "मोहन राकेश 1962 में कुछ समय तक 'सारिका' पत्रिका के संपादक रहे थे।"}, {"q_hi": "28. 'रंगून' कहाँ स्थित है, जहाँ से ईसाई लड़कियाँ आई थीं?", "q_en": "Where is Rangoon located?", "opts": ["नेपाल में", "भारत में", "श्रीलंका में", "बर्मा (म्यांमार) में"], "ans": 3, "repeat": "7+ बार", "tag": "VVI", "exp": "रंगून (यांगून) बर्मा (म्यांमार) का प्रसिद्ध शहर है, जहाँ से दो ईसाई लड़कियाँ चावल-दाल माँगने आई थीं।"}, {"q_hi": "29. बर्मा से आई दो लड़कियाँ बिशनी से क्या माँगने आई थीं?", "q_en": "What did the two girls from Burma ask from Bishni?", "opts": ["चावल-दाल", "सोने के गहने", "किताबें", "रुपये"], "ans": 0, "repeat": "8+ बार", "tag": "VVI", "exp": "युद्ध से उजड़कर भारत आईं दो ईसाई लड़कियाँ बिशनी के घर से चावल और दाल माँगने आई थीं।"}, {"q_hi": "30. बिशनी किसकी प्रतीक्षा करते हुए सपने में मानक को देखती है?", "q_en": "In her dream, whom does Bishni see fighting?", "opts": ["अंग्रेज़ अफसर को", "कुंती के पति को", "मानक और एक अन्य सिपाही", "दीनू को"], "ans": 2, "repeat": "6+ बार", "tag": "IMP", "exp": "बिशनी सपने में देखती है कि लहूलुहान मानक एक दूसरे सिपाही से लड़ रहा है।"}, {"q_hi": "31. सपने में मानक को मारने वाला सिपाही मानक की माँ के सामने क्या कहता है?", "q_en": "What does the enemy soldier say in Bishni's dream?", "opts": ["मैं यहीं रहूँगा", "मैं उसे कभी नहीं छोड़ूँगा", "मुझे इनाम चाहिए", "मुझे भी घर लौटना है, मेरी भी माँ और पत्नी है"], "ans": 3, "repeat": "6+ बार", "tag": "IMP", "exp": "सपने में वह सिपाही मानक को 'वहशी और जानवर' कहता है और बताता है कि उसकी भी माँ और पत्नी उसका इंतज़ार कर रही हैं।"}, {"q_hi": "32. बिशनी के सपने में मानक उस सिपाही के प्रति क्या भावना रखता है?", "q_en": "How does Bishni react to the enemy soldier in her dream?", "opts": ["डरकर भाग जाती है", "दया और ममता दिखाते हुए उसे छोड़ने को कहती है", "उसे मारने को कहती है", "क्रोध करती है"], "ans": 1, "repeat": "6+ बार", "tag": "IMP", "exp": "एक माँ की ममता जागती है और वह कहती है कि वह भी किसी माँ का बेटा है, उसे मत मारो।"}, {"q_hi": "33. एकांकी के अनुसार 'धनो' या 'कुंती' के माध्यम से किस सामाजिक समस्या को दिखाया गया है?", "q_en": "Which social issue is highlighted alongside war in the play?", "opts": ["औद्योगीकरण", "पर्यावरण प्रदूषण", "दहेज प्रथा का अंत", "गरीबी और बेटी के विवाह की चिंता"], "ans": 3, "repeat": "5+ बार", "tag": "IMP", "exp": "युद्ध की त्रासदी के साथ-साथ निम्न मध्यमवर्गीय परिवार की गरीबी और मुन्नी के विवाह की चिंता भी दिखाई गई है।"}, {"q_hi": "34. मोहन राकेश ने किस विश्वविद्यालय से हिंदी और संस्कृत में एम.ए. किया?", "q_en": "From which university did Mohan Rakesh complete his M.A.?", "opts": ["दिल्ली विश्वविद्यालय", "पंजाब विश्वविद्यालय (लाहौर) एवं ओरियंटल कॉलेज (जालंधर)", "पटना विश्वविद्यालय", "बनारस हिंदू विश्वविद्यालय"], "ans": 1, "repeat": "6+ बार", "tag": "IMP", "exp": "उन्होंने पंजाब विश्वविद्यालय, लाहौर से संस्कृत में तथा ओरियंटल कॉलेज, जालंधर से हिंदी में एम.ए. किया।"}, {"q_hi": "35. मोहन राकेश किस कॉलेज में हिंदी के प्राध्यापक रहे?", "q_en": "At which college did Mohan Rakesh teach Hindi?", "opts": ["हिंदू कॉलेज", "सेंट स्टीफंस कॉलेज", "डी.ए.वी. कॉलेज, जालंधर", "पटना कॉलेज"], "ans": 2, "repeat": "5+ बार", "tag": "IMP", "exp": "वे डी.ए.वी. कॉलेज, जालंधर और शिमला में प्राध्यापक रहे।"}, {"q_hi": "36. 'परमात्मा का कुत्ता' किसकी कहानी है?", "q_en": "Who wrote the story 'Parmatma Ka Kutta'?", "opts": ["मोहन राकेश", "अज्ञेय", "उदय प्रकाश", "प्रेमचंद"], "ans": 0, "repeat": "6+ बार", "tag": "IMP", "exp": "'परमात्मा का कुत्ता', 'मलबे का मालिक' और 'जानवर और जानवर' मोहन राकेश की प्रसिद्ध कहानियाँ हैं।"}, {"q_hi": "37. 'फौलाद का आकाश' किसका कहानी संग्रह है?", "q_en": "Who wrote 'Faulad Ka Akash'?", "opts": ["रामधारी सिंह दिनकर", "भगत सिंह", "जयप्रकाश नारायण", "मोहन राकेश"], "ans": 3, "repeat": "6+ बार", "tag": "IMP", "exp": "'फौलाद का आकाश' मोहन राकेश का प्रसिद्ध कहानी संग्रह है।"}, {"q_hi": "38. 'वारिस' किसकी रचना है?", "q_en": "Who is the author of 'Waris'?", "opts": ["मोहन राकेश", "चंद्रधर शर्मा गुलेरी", "बालकृष्ण भट्ट", "जगदीशचंद्र माथुर"], "ans": 0, "repeat": "5+ बार", "tag": "IMP", "exp": "'वारिस' और 'एक और ज़िंदगी' मोहन राकेश की प्रमुख कृतियाँ हैं।"}, {"q_hi": "39. 'सिपाही की माँ' एकांकी में किसकी आवाज़ सुनकर बिशनी चौक जाती है?", "q_en": "What sound startles Bishni at night in the play?", "opts": ["पक्षी की आवाज़", "रेलगाड़ी की सीटी", "बाहर से आने वाली किसी के चलने/कराहने की आवाज़", "संगीत की ध्वनि"], "ans": 2, "repeat": "5+ बार", "tag": "IMP", "exp": "रात में मानक की चिंता में डूबी बिशनी को बाहर से आती आवाज़ों में मानक का भ्रम होता है।"}, {"q_hi": "40. 'मैं इसकी लाश ले जाकर चील और कौवों के आगे डाल दूँगा' — यह कथन किसका है?", "q_en": "Who speaks the harsh line in Bishni's dream?", "opts": ["मानक", "सपने में दिखाई देने वाला सिपाही", "दीनू", "कुंती"], "ans": 1, "repeat": "7+ बार", "tag": "VVI", "exp": "बिशनी के सपने में दूसरा सिपाही क्रोध में यह कठोर वाक्य कहता है।"}, {"q_hi": "41. 'यह भी हमारी तरह गरीब आदमी है' — यह कथन किसका है?", "q_en": "Who says 'He is also a poor man like us'?", "opts": ["मुन्नी", "मानक", "कुंती", "बिशनी"], "ans": 3, "repeat": "6+ बार", "tag": "VVI", "exp": "बिशनी दूसरे सिपाही की पीड़ा समझकर मानक से कहती है कि वह भी हमारी तरह गरीब है, उसे मत मार।"}, {"q_hi": "42. 'किसके कड़े मोती तारों की तरह चमकते हैं?'", "q_en": "What does Munni say about Manak's uniform/bangles context?", "opts": ["तारों के मोती", "सोने के", "चाँदी के", "इनमें से कोई नहीं"], "ans": 0, "repeat": "5+ बार", "tag": "IMP", "exp": "मुन्नी अपने भाई मानक की चिट्ठी व उपहारों की कल्पना करती है।"}, {"q_hi": "43. 'सिपाही की माँ' एकांकी का मुख्य विषय क्या है?", "q_en": "What is the central theme of 'Sipahi Ki Maa'?", "opts": ["धार्मिक उपदेश", "युद्ध की विभीषिका और एक माँ की ममता व पीड़ा", "राजाओं का इतिहास", "प्रेम विवाह"], "ans": 1, "repeat": "7+ बार", "tag": "VVI", "exp": "यह एकांकी युद्ध के अमानवीय चेहरे और एक गरीब माँ के हृदय की व्यथा को उजागर करती है।"}, {"q_hi": "44. मुन्नी की सखी/पड़ोसन धन्नो के घर क्या होने वाला था?", "q_en": "Whose marriage was being talked about in the neighborhood?", "opts": ["कुंती का विवाह", "किसी का नहीं", "धन्नो की बेटी का विवाह", "बिशनी का विवाह"], "ans": 2, "repeat": "5+ बार", "tag": "IMP", "exp": "पड़ोस में धन्नो की बेटी के विवाह की चर्चा सुनकर बिशनी को भी मुन्नी की शादी की चिंता सताती है।"}, {"q_hi": "45. 'कुंती' के अनुसार मानक की चिट्ठी न आने पर बिशनी को क्या करना चाहिए?", "q_en": "What does Kunti constantly remind Bishni about?", "opts": ["मुन्नी के विवाह की तैयारी करने को", "घर बेचने को", "शहर जाने को", "नौकरी करने को"], "ans": 0, "repeat": "5+ बार", "tag": "IMP", "exp": "कुंती बार-बार कहती है कि मुन्नी बड़ी हो रही है, अब उसकी शादी कर देनी चाहिए।"}, {"q_hi": "46. 'मलबे का मालिक' कहानी का मुख्य विषय क्या है?", "q_en": "What is the theme of Mohan Rakesh's story 'Malbe Ka Malik'?", "opts": ["कृषि क्रांति", "भारत-पाकिस्तान विभाजन की त्रासदी", "स्वतंत्रता संग्राम", "शिक्षा सुधार"], "ans": 1, "repeat": "5+ बार", "tag": "IMP", "exp": "'मलबे का मालिक' विभाजन की पीड़ा पर आधारित मोहन राकेश की विश्वप्रसिद्ध कहानी है।"}, {"q_hi": "47. 'सिपाही की माँ' एकांकी में कुल कितने प्रमुख पात्र हैं?", "q_en": "How many key characters drive the play 'Sipahi Ki Maa'?", "opts": ["20", "केवल 2", "लगभग 6–8 (बिशनी, मुन्नी, कुंती, दीनू, मानक, सिपाही, दो लड़कियाँ)", "15"], "ans": 2, "repeat": "4+ बार", "tag": "IMP", "exp": "इसमें बिशनी, मुन्नी, कुंती, दीनू, मानक, सिपाही और दो बर्मी लड़कियाँ प्रमुख पात्र हैं।"}, {"q_hi": "48. एकांकी के अंत में बिशनी क्या करती है?", "q_en": "What does Bishni do at the end of the play?", "opts": ["गाँव छोड़कर चली जाती है", "चिट्ठी फाड़ देती है", "हँसने लगती है", "सपने से जागकर मुन्नी को गले लगाती है और रो पड़ती है"], "ans": 3, "repeat": "6+ बार", "tag": "IMP", "exp": "डरावने सपने से जागकर वह व्याकुल हो जाती है और मुन्नी को अपने पास बुलाकर भावुक हो जाती है।"}, {"q_hi": "49. 'अंडे के छिलके' किस विधा की रचना है?", "q_en": "What is the genre of 'Ande Ke Chhilke'?", "opts": ["एकांकी", "उपन्यास", "निबंध", "कहानी"], "ans": 0, "repeat": "6+ बार", "tag": "VVI", "exp": "'अंडे के छिलके' मोहन राकेश का प्रसिद्ध एकांकी संग्रह है।"}, {"q_hi": "50. मोहन राकेश को 'संगीत नाटक अकादमी पुरस्कार' कब और किस नाटक के लिए मिला?", "q_en": "For which play did Mohan Rakesh win the Sangeet Natak Akademi Award?", "opts": ["आधे-अधूरे (1970)", "आषाढ़ का एक दिन (1959)", "लहरों के राजहंस (1965)", "सिपाही की माँ (1960)"], "ans": 1, "repeat": "6+ बार", "tag": "VVI", "exp": "उन्हें 1959 में 'आषाढ़ का एक दिन' के लिए संगीत नाटक अकादमी पुरस्कार से सम्मानित किया गया था।"}];
+    const labels = ['A', 'B', 'C', 'D'];
+    let current = 0;
+    let score = 0;
+    let autoTimer = null;
+    let countdown = null;
+
+    // --- Offline Web Audio API: Lo-fi Ambient Background + Auto Answer Music ---
+    let audioCtx = null;
+    let musicOn = true;
+    let ambientNodes = [];
+    let chordTimer = null;
+    let ambientStarted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (musicOn && !ambientStarted) {
+        ambientStarted = true;
+        startAmbientLoop();
+      }
+    }
+
+    function playPadChord(freqs, duration = 6.5) {
+      if (!audioCtx || !musicOn) return;
+      const now = audioCtx.currentTime;
+      const masterGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(580, now);
+
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.exponentialRampToValueAtTime(0.038, now + 1.8);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        osc.connect(filter);
+        osc.start(now);
+        osc.stop(now + duration + 0.1);
+        ambientNodes.push(osc);
+      });
+    }
+
+    function startAmbientLoop() {
+      stopAmbientLoop();
+      const chords = [
+        [110.00, 164.81, 220.00, 261.63], // Am7
+        [87.31,  130.81, 174.61, 220.00], // Fmaj7
+        [130.81, 196.00, 246.94, 329.63], // Cmaj7
+        [98.00,  146.83, 196.00, 246.94]  // G6
+      ];
+      let step = 0;
+      playPadChord(chords[step++ % chords.length]);
+      chordTimer = setInterval(() => {
+        if (!musicOn) return;
+        playPadChord(chords[step++ % chords.length]);
+      }, 5800);
+    }
+
+    function stopAmbientLoop() {
+      clearInterval(chordTimer);
+      ambientNodes.forEach(n => {
+        try { n.stop(); } catch (e) {}
+      });
+      ambientNodes = [];
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById('music-btn');
+      musicOn = !musicOn;
+      if (musicOn) {
+        btn.textContent = '🎵 Auto Music ON';
+        btn.classList.add('playing');
+        initAudio();
+      } else {
+        btn.textContent = '🔇 Music OFF';
+        btn.classList.remove('playing');
+        ambientStarted = false;
+        stopAmbientLoop();
+      }
+    }
+
+    // Auto melodic music cues on Correct / Wrong answer
+    function playAutoAnswerMusic(isCorrect) {
+      if (!musicOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const notes = isCorrect
+        ? [523.25, 659.25, 783.99, 1046.50] // C5 - E5 - G5 - C6 victory arpeggio
+        : [311.13, 277.18, 220.00];          // Eb4 - Db4 - A3 gentle descending cue
+
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const start = now + i * 0.11;
+        const dur = isCorrect ? 0.34 : 0.28;
+
+        osc.type = isCorrect ? 'triangle' : 'sawtooth';
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isCorrect ? 2400 : 850, start);
+
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(isCorrect ? 0.085 : 0.055, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(start);
+        osc.stop(start + dur + 0.05);
+      });
+    }
+
+    // --- Quiz Logic with No-Repeat Shuffle ---
+    const stage = document.getElementById('quiz-stage');
+    const qTag = document.getElementById('q-tag');
+    const qRepeat = document.getElementById('q-repeat');
+    const qTextHi = document.getElementById('question-text-hi');
+    const qTextEn = document.getElementById('question-text-en');
+    const optGrid = document.getElementById('options-grid');
+    const explainBox = document.getElementById('explain-box');
+    const explainStatus = document.getElementById('explain-status');
+    const explainCorrect = document.getElementById('explain-correct');
+    const explainText = document.getElementById('explain-text');
+    const counter = document.getElementById('counter');
+    const scoreEl = document.getElementById('score');
+    const progressBar = document.getElementById('progress-bar');
+    const timerNote = document.getElementById('timer-note');
+
+    function shuffleAllNoRepeat(qs) {
+      let lastAns = -1;
+      qs.forEach(q => {
+        const correctText = q.opts[q.ans];
+        const hasNone = q.opts.some(o => o.includes('इनमें से कोई नहीं'));
+        let possible = hasNone ? [0, 1, 2] : [0, 1, 2, 3];
+        if (lastAns !== -1 && possible.includes(lastAns)) {
+          possible = possible.filter(i => i !== lastAns);
+        }
+        const target = possible[Math.floor(Math.random() * possible.length)];
+        const noneOpt = hasNone ? q.opts.find(o => o.includes('इनमें से कोई नहीं')) : null;
+        const others = q.opts.filter(o => o !== correctText && (!hasNone || !o.includes('इनमें से कोई नहीं')));
+        for (let i = others.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [others[i], others[j]] = [others[j], others[i]];
+        }
+        const limit = hasNone ? 3 : 4;
+        const newOpts = [];
+        let p = 0;
+        for (let i = 0; i < limit; i++) {
+          newOpts.push(i === target ? correctText : others[p++]);
+        }
+        if (hasNone) newOpts.push(noneOpt);
+        q.opts = newOpts;
+        q.ans = target;
+        lastAns = target;
+      });
+    }
+
+    function renderQuestion() {
+      clearTimeout(autoTimer);
+      clearInterval(countdown);
+      const item = questions[current];
+      counter.textContent = `${current + 1}/${questions.length}`;
+      progressBar.style.width = `${(current / questions.length) * 100}%`;
+      qTag.textContent = item.tag === 'VVI' ? '🔥 VVI' : '★ IMP';
+      qTag.className = item.tag === 'VVI' ? 'tag-vvi' : 'tag-imp';
+      qRepeat.textContent = `पूछा गया: ${item.repeat}`;
+      qTextHi.textContent = item.q_hi;
+      qTextEn.textContent = item.q_en;
+      explainBox.className = 'explain-box';
+      timerNote.textContent = '';
+
+      optGrid.innerHTML = '';
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="opt-label">${labels[i]})</span><span>${opt}</span>`;
+        btn.onclick = () => checkAnswer(i, btn);
+        optGrid.appendChild(btn);
+      });
+
+      stage.classList.remove('slide-out');
+      void stage.offsetWidth;
+      stage.classList.add('slide-in');
+    }
+
+    function checkAnswer(selected, btn) {
+      const item = questions[current];
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selected === item.ans) {
+        score++;
+        scoreEl.textContent = score;
+        btn.classList.add('correct');
+        playAutoAnswerMusic(true);
+        explainBox.className = 'explain-box show';
+        explainStatus.textContent = '✓ सही उत्तर!';
+        explainCorrect.textContent = `सही विकल्प: ${labels[item.ans]}) ${item.opts[item.ans]}`;
+        explainText.textContent = `व्याख्या: ${item.exp}`;
+      } else {
+        btn.classList.add('wrong');
+        allBtns[item.ans].classList.add('correct');
+        playAutoAnswerMusic(false);
+        explainBox.className = 'explain-box show wrong-mode';
+        explainStatus.textContent = '✕ गलत उत्तर!';
+        explainCorrect.textContent = `सही उत्तर: ${labels[item.ans]}) ${item.opts[item.ans]}`;
+        explainText.textContent = `व्याख्या: ${item.exp}`;
+      }
+
+      let sec = 4;
+      timerNote.textContent = `${sec} सेकंड में अगला प्रश्न...`;
+      countdown = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          timerNote.textContent = `${sec} सेकंड में अगला प्रश्न...`;
+        } else {
+          clearInterval(countdown);
+        }
+      }, 1000);
+
+      autoTimer = setTimeout(() => {
+        clearInterval(countdown);
+        goNext();
+      }, 4000);
+    }
+
+    function goNext() {
+      clearTimeout(autoTimer);
+      clearInterval(countdown);
+      stage.classList.remove('slide-in');
+      stage.classList.add('slide-out');
+
+      setTimeout(() => {
+        current++;
+        if (current < questions.length) {
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }, 260);
+    }
+
+    function goPrev() {
+      if (current > 0) {
+        clearTimeout(autoTimer);
+        clearInterval(countdown);
+        current--;
+        renderQuestion();
+      }
+    }
+
+    function jumpToQuestion() {
+      const val = parseInt(document.getElementById('jump-input').value, 10);
+      if (!isNaN(val) && val >= 1 && val <= questions.length) {
+        current = val - 1;
+        renderQuestion();
+      }
+    }
+
+    function showResults() {
+      progressBar.style.width = '100%';
+      stage.style.display = 'none';
+      const res = document.getElementById('result-screen');
+      res.style.display = 'flex';
+      document.getElementById('final-score').textContent = `${score} / ${questions.length}`;
+      const pct = Math.round((score / questions.length) * 100);
+      document.getElementById('final-msg').textContent =
+        pct >= 85 ? `${pct}% • बहुत बढ़िया! आपकी तैयारी बोर्ड परीक्षा के लिए शानदार है।` :
+        pct >= 60 ? `${pct}% • अच्छा प्रयास! एक बार व्याख्या के साथ रिवीजन करें।` :
+        `${pct}% • थोड़ा और अभ्यास करें, अगली बार बेहतर स्कोर आएगा।`;
+    }
+
+    function restartQuiz() {
+      shuffleAllNoRepeat(questions);
+      current = 0;
+      score = 0;
+      scoreEl.textContent = '0';
+      document.getElementById('result-screen').style.display = 'none';
+      stage.style.display = 'flex';
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
